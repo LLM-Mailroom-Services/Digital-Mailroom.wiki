@@ -45,9 +45,9 @@ prompt:
 
 dataset:
   provider: huggingface       # or file:/path/to/data.jsonl
-  repo: Lucius-Morningstar/mailroom-corpus
+  repo: Lucius-Morningstar/mailroom-dataset
   config: ground_truth
-  revision: <pinned-sha>
+  revision: ed7576b676343e0b402ec5412cded301e629bdee   # pinned (v9.1 mailroom-dataset quality tip; FAMILY_HF_REVISION)
   strata: {expected: [insurance_claim, contract]}
   limit: 50
   sample_seed: 42

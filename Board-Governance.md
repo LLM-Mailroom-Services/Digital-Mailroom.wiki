@@ -2,8 +2,8 @@
 
 `governance/TASKS.md` is the monorepo's task board and the **single source
 of truth** for cross-agent task state. Read it FIRST every session, before
-any task. Package-scoped work keeps its own board (e.g.
-`packages/llm-entity-extraction/governance/MESSAGE_BOARD.md`).
+any task. Package-scoped work keeps its own board (the
+`llm-entity-extraction` `MESSAGE_BOARD.md` left with that package in DMR-079).
 
 ## The five lanes
 
@@ -104,7 +104,7 @@ reports drift (CI-gated). Groups:
 
 | Group | Labels |
 | --- | --- |
-| Stage (lane mirrors) | `stage/assigned` · `stage/in-progress` · `stage/needs-attention` · `stage/done` |
+| Stage (lane mirrors) | `stage/unassigned` · `stage/assigned` · `stage/in-progress` · `stage/needs-attention` · `stage/done` |
 | Attention tags | `attention/blocked` · `attention/review` · `attention/decision` |
 | Type | `type/bug` · `type/feature` · `type/task` · `type/docs` · `type/governance` · `type/release` · `type/sync` |
 | Priority | `priority/critical` · `priority/high` · `priority/medium` · `priority/low` |

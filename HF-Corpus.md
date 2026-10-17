@@ -1,11 +1,37 @@
-# HF corpus — mailroom-corpus
+# HF corpus — mailroom-dataset (v9 / v9.1)
 
 The corpus family is published on the
 [Lucius-Morningstar HF org](https://huggingface.co/Lucius-Morningstar) via
 the **centralized** helpers in
 `packages/mailroom-corpus-eda/src/mailroom_eda/` — never ad-hoc upload code.
 
-## mailroom-corpus (v8 — verified 2026-09-02, HUB-028; renamed from `docclass-merged` 2026-09-02)
+## mailroom-dataset (v9.1 — quality revision, 2026-09-26)
+
+The **canonical pipeline** corpus pin is the published tag **`v9.1`**
+(`bc9eab28`; data commit **`ed7576b676343e0b402ec5412cded301e629bdee`**) of
+[`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
+(v9.1 quality revision — mailroom-issues#196 Phase B; zero
+row/identity/content drift from the v9 GT-closure tip below; the tag is a
+README-only delta over the data commit). Same **3,302 rows** and configs
+(`default` / `ground_truth` / `bundles` / `streams` / `fixtures`); adds
+B1/B2/B4 schema hygiene (`gt_presence`, context-window bands, weak-indirect
+signal removal). The latest published tag is **`v9.2`** (`670e8bc6`; parent
+data commit `d49f60a4`): not yet adopted by the pipeline/eval/ML pins — the
+corpus-EDA loader re-pinned to it on 2026-10-06
+(`packages/mailroom-corpus-eda`, test-enforced).
+
+## mailroom-dataset (v9 — published 2026-09-12, GT-closure revision 2026-09-13)
+
+The v9 GT-closure tip is revision
+`46a4d3c240a36671cde0182fff4960f6b8b73aca` (audit-sweep gaps closed:
+`supporting_documents` on the INSURBIAS auto rows, EX-10 `cuad_clause_labels`
+dated exception — epic #27). v9 is the successor of the frozen v8 baseline
+`mailroom-corpus` (2,000 rows, `eafe1ab4`): it carries the §84 hardened
+evaluation-contract columns (identity, provenance, matter) on the
+`ground_truth` config. The v8 facts below remain the frozen baseline/lineage
+documentation.
+
+## mailroom-corpus (v8 — FROZEN baseline; verified 2026-09-02, HUB-028; renamed from `docclass-merged` 2026-09-02)
 
 | Fact | Value |
 | --- | --- |
@@ -73,12 +99,17 @@ adjuster, damages_description, coverage_determination, denial_reasons,
 supporting_documents, cuad_clause_labels, maud_clause_labels, intent,
 subject_matter, keywords, intent_source, intent_confidence, intent_status`
 
-Corpus strata vocabulary (per doc type, used by eval targets):
+Corpus strata vocabulary (per doc type, used by eval targets) — re-pinned to
+the current dataset GT (mailroom-dataset v9.1, tag `bc9eab28` / data commit
+`ed7576b6`, 3,302 rows;
+DMR-071 2026-09-16: the dataset pin is the source of truth; the v8-era
+`voicemail` correspondence key is not in the v9 GT vocabulary and left every
+catalog surface):
 
 | Doc type | Subclasses (examples) |
 | --- | --- |
-| contract | 26 incl. Consulting Agreements, Development, IP, Hosting |
-| corporate_record | articles_of_incorporation, bylaws, other, powers_of_attorney, rights_instrument |
+| contract | 26 folder-style spellings incl. Consulting Agreements, Development, IP, Hosting (normalize onto the 25 CUAD family keys) |
+| corporate_record | articles_of_incorporation, board_resolution, bylaws, charter_amendment, indenture, officer_certificate, other, powers_of_attorney, rights_instrument, subsidiary_list |
 | correspondence | attorney_demand, demand, email, letter, meeting_request, memo, notice, press_release |
 | insurance_claim | carrier, inpatient, outpatient, pde, property, auto |
 | merger_agreement | all_cash, all_stock, mixed_cash_stock, mixed_cash_stock_election, other |
@@ -106,6 +137,63 @@ counter and published the fix upstream).
 
 `hf_interface` (Hub client, sha256 verify) · `dataset_export` (cast-safe
 metadata, line-boundary-safe JSONL, parquet staging) · `docclass_uploader`
-(v7 publish, surgical card render, leak guard) · `intent_backfill`
-(checkpointed correspondence intent hydration). See the `huggingface`
-opencode skill for the full workflow.
+(**LEGACY** — frozen v8 `mailroom-corpus` v7-schema publish only; the live
+v9 corpus publishes via `scripts/build/build_v9.py` → `v9_build` →
+`hf_interface`) · `intent_backfill`
+(checkpointed correspondence intent hydration). See the `hf-dataset-publish`
+opencode skill (`.opencode/skills/hf-dataset-publish/`) for the full workflow.
+
+## Offline hub cache (`mailroom-issues/data/hf_cache`)
+
+The constellation shares **pre-fetched parquet bins** for
+`Lucius-Morningstar/mailroom-dataset` instead of vendoring them into
+Digital-Mailroom. Canonical bytes live in the
+[`mailroom-issues`](https://github.com/LLM-Mailroom-Services/mailroom-issues)
+sister repo under `data/hf_cache/corpus/` (generation tracked on
+[mailroom-issues#201](https://github.com/LLM-Mailroom-Services/mailroom-issues/issues/201);
+operator README: `data/hf_cache/README.md` once published there).
+
+**Pin for the v9.1 quality revision** (code-only drift — no new document
+sourcing — from the v9 tip; same 3,302 rows): the published tag `v9.1`
+(`bc9eab28`; data commit
+`ed7576b676343e0b402ec5412cded301e629bdee`) — keep it aligned with revision
+pins in
+[Digital-Mailroom#110](https://github.com/LLM-Mailroom-Services/Digital-Mailroom/issues/110)
+and `FULL_CORPUS_REVISION` in
+`packages/llm-mailroom/src/pipeline/hf_corpora.py` (currently the tag string
+`v9.1`).
+
+### Sparse checkout (engineers)
+
+```bash
+git clone --filter=blob:none --sparse \
+  https://github.com/LLM-Mailroom-Services/mailroom-issues.git
+cd mailroom-issues
+git sparse-checkout set data/hf_cache/corpus
+```
+
+### Call path (constellation loaders)
+
+| Surface | Module | Cache knob |
+| --- | --- | --- |
+| **llm-mailroom** (canonical) | `packages/llm-mailroom/src/pipeline/hf_corpus_loader.py` — `load_corpus()` / `load_config_frame()` join `ground_truth` + `default` on `filename` | `MAILROOM_HF_CACHE_DIR` (default `{MAILROOM_BASE_DIR}/hf_cache/corpus`) |
+| Notebook 14 / `gmail_pilot_lab.py` | same loader (`pick_document`, committed snapshot fallback) | same env var via `cache_dir()` |
+| **local-mailroom-sandbox** | vendored `hf_corpus_loader` when the pipeline path is active; sandbox `datasets pull` uses its own `data/cache/` JSONL layout | set `MAILROOM_HF_CACHE_DIR` to the hub `corpus/` dir to reuse parquet bins |
+| **The-Mailroom** | `mailroom_ui/hf_corpus.py` pages `/rows` only — **no** `MAILROOM_HF_CACHE_DIR` today | live Hub or rate-limited export |
+| **mailroom-corpus-eda** | `mailroom_eda.download` → `data/parquet` | separate from the loader cache |
+
+Loader mechanics: `_cached_get_bytes()` GETs the datasets-server `/parquet`
+URL for the requested config/split/revision and writes
+`<cache_dir>/<label>_<sha256(url)[:24]>.bin` where `label` is
+`Lucius-Morningstar__mailroom-dataset_<config>_<split>`. A warm hub cache
+directory must contain the bins for **both** `ground_truth` and `default`
+at the pinned revision or the first load still hits the network.
+
+Example `.env` (see `packages/llm-mailroom/.env.example`):
+
+```bash
+MAILROOM_HF_CACHE_DIR=/path/to/mailroom-issues/data/hf_cache/corpus
+```
+
+Do **not** commit the parquet binaries into Digital-Mailroom; refresh the
+hub cache on mailroom-issues and re-sparse-checkout when the pin moves.
